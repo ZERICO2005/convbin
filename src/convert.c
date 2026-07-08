@@ -167,7 +167,7 @@ static int convert_alloc_input_buffer(const struct input *input,
     return 0;
 }
 
-static int convert_build_8x(uint8_t *data, size_t size, struct output_file *file)
+static int convert_build_8x(const uint8_t *data, size_t size, struct output_file *file)
 {
     uint16_t checksum;
     size_t file_size;
@@ -507,7 +507,7 @@ static int convert_write_split_appvars(const uint8_t *data,
         appvarfile.var.archive = true;
         appvarfile.append = false;
 
-        ret = convert_build_8x((uint8_t *)data + offset, chunk_size, &appvarfile);
+        ret = convert_build_8x(data + offset, chunk_size, &appvarfile);
         if (ret != 0)
         {
             goto fail;
@@ -674,7 +674,7 @@ static int convert_8xp(struct input *input, struct output_file *file)
     return ret;
 }
 
-int convert_auto_8xg(struct input *input, struct output_file *file)
+static int convert_auto_8xg(struct input *input, struct output_file *file)
 {
     uint8_t *data;
     uint8_t *ti8x;
@@ -708,6 +708,7 @@ int convert_auto_8xg(struct input *input, struct output_file *file)
 
     if (output_reserve_data(file, file_size) != 0)
     {
+        free(data);
         return -1;
     }
 
@@ -730,9 +731,9 @@ int convert_auto_8xg(struct input *input, struct output_file *file)
     return 0;
 }
 
-static int convert_8ek(struct input *input, struct output_file *file)
+static int convert_8ek(const struct input *input, struct output_file *file)
 {
-    uint8_t *input_data;
+    const uint8_t *input_data;
     const uint8_t *reloc_table;
     uint8_t *output_data;
     uint8_t *ptr;
@@ -990,7 +991,7 @@ static int convert_8xv_split(struct input *input, struct output_file *file)
     return ret;
 }
 
-int convert_bin(struct input *input, struct output_file *file)
+static int convert_bin(struct input *input, struct output_file *file)
 {
     size_t max_size = 0;
     uint32_t i;
@@ -1028,7 +1029,7 @@ int convert_bin(struct input *input, struct output_file *file)
         file->compression);
 }
 
-int convert_normal(struct input *input, struct output *output)
+static int convert_normal(struct input *input, struct output *output)
 {
     struct output_file *file = &output->file;
     unsigned int i;
@@ -1137,7 +1138,7 @@ int convert_normal(struct input *input, struct output *output)
     return 0;
 }
 
-int convert_zip(struct input *input, struct output *output)
+static int convert_zip(const struct input *input, struct output *output)
 {
     const char *archive_path = output->file.name;
     static mz_zip_archive archive;
